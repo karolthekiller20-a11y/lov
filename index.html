@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malla Interactiva - Química y Farmacia UV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #1e1a17;         /* Fondo café oscuro/mocha profundo pero suave */
+            --card-bg: #2b2521;          /* Tarjetas café chocolate suave */
+            --text-primary: #f2eade;     /* Texto crema cálido (alta legibilidad y suavidad) */
+            --text-secondary: #a8998a;   /* Texto café con leche / canela apagado */
+            --border-color: #3d352e;     /* Bordes sutiles en tonos café madera */
+            --approved-bg: #171412;      /* Fondo hundido para aprobados */
+            --approved-text: #5e5349;    /* Texto café ceniza para ramos aprobados */
+            --accent-color: #b86242;     /* Terracota otoñal cálido para el progreso */
+            --blocked-bg: #211c19;       /* Bloqueado sutil oscuro */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 3rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* Header & Barra de Progreso Cozy-Dark */
+        .header {
+            max-width: 1400px;
+            margin: 0 auto 3.5rem auto;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .progress-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 1.1rem;
+            border-radius: 20px; /* Redondeado suave del estilo cozy */
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar-wrapper {
+            background-color: #171412;
+            border-radius: 99px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 0.6rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #b86242, #d47a59); /* Degradado terracota suave */
+            border-radius: 99px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Mapeo de columnas estilo Pinterest */
+        .malla-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.8rem;
+            align-items: start;
+        }
+
+        /* Columnas de Semestres Cozy */
+        .semestre-column {
+            background-color: rgba(43, 37, 33, 0.3);
+            border-radius: 20px; /* Bordes suaves y redondeados */
+            padding: 0.8rem;
+            border: 1px dashed var(--border-color); /* Toque de journal/agenda */
+        }
+
+        .semestre-column h2 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.2rem;
+            padding-left: 0.5rem;
+        }
+
+        .ramos-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        /* Tarjetas de Ramos con esquinas redondeadas y suaves */
+        .ramo-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px; /* Súper cozy y amigable a la vista */
+            padding: 1.1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            user-select: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .ramo-card:hover:not(.blocked) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+            border-color: #5c4f46;
+            background-color: #332c27;
+        }
+
+        .ramo-code {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 0.06em;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+        }
+
+        .ramo-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        /* Estados Tostados y Apagados */
+        .ramo-card.approved {
+            background-color: var(--approved-bg);
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        .ramo-card.approved .ramo-name,
+        .ramo-card.approved .ramo-code {
+            color: var(--approved-text);
+            text-decoration: line-through;
+            text-decoration-color: rgba(184, 98, 66, 0.3); /* Tachado terracota sutil */
+        }
+
+        .ramo-card.blocked {
+            opacity: 0.35;
+            cursor: not-allowed;
+            background-color: var(--blocked-bg);
+            border-color: #2b2521;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-content">
+            <h1>Química y Farmacia</h1>
+            <p class="subtitle">Universidad de Valparaíso</p>
+            
+            <div class="progress-container">
+                <div class="progress-bar-wrapper">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+                <span id="progress-text" class="progress-text">0% completado</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="malla-container" id="malla-grid"></main>
+
+    <script>
+        // DATA DE LA MALLA CURRICULAR[cite: 1]
+        const mallaData = [
+            {
+                semestre: 1, label: "Año 1 · Semestre 1",
+                ramos: [
+                    { id: "QFAR111", name: "Química General I", req: [] },
+                    { id: "QFAR112", name: "Matemáticas", req: [] },
+                    { id: "QFAR113", name: "Biología Celular", req: [] },
+                    { id: "QFAR114", name: "Introducción al Laboratorio", req: [] },
+                    { id: "QFAR115", name: "Introducción a la Q. y Farmacia", req: [] },
+                    { id: "QFAR116", name: "Anatomía", req: [] },
+                    { id: "TNL", name: "Taller Nivelación Lengua Materna", req: [] }
+                ]
+            },
+            {
+                semestre: 2, label: "Año 1 · Semestre 2",
+                ramos: [
+                    { id: "QFAR121", name: "Química General II", req: ["QFAR111", "QFAR114"] },
+                    { id: "QFAR122", name: "Cálculo", req: ["QFAR112"] },
+                    { id: "QFAR123", name: "Fisiología I", req: ["QFAR113", "QFAR116"] },
+                    { id: "QFAR124", name: "Química Orgánica I", req: ["QFAR111", "QFAR114"] },
+                    { id: "QFAR125", name: "Introducción a la Estadística", req: ["QFAR112"] },
+                    { id: "TNI", name: "Taller Nivelación Inglés", req: [] }
+                ]
+            },
+            {
+                semestre: 3, label: "Año 2 · Semestre 3",
+                ramos: [
+                    { id: "QFAR211", name: "Química Orgánica II", req: ["QFAR121", "QFAR124"] },
+                    { id: "QFAR212", name: "Química Analítica", req: ["QFAR121", "QFAR122"] },
+                    { id: "QFAR213", name: "Fisiología II", req: ["QFAR123"] },
+                    { id: "QFAR214", name: "Administración de Organizaciones", req: ["QFAR112", "TNL"] },
+                    { id: "QFAR215", name: "Bioquímica", req: ["QFAR113", "QFAR124"] },
+                    { id: "QFAR216", name: "Ética", req: ["TNL"] }
+                ]
+            },
+            {
+                semestre: 4, label: "Año 2 · Semestre 4",
+                ramos: [
+                    { id: "QFAR221", name: "Botánica", req: ["QFAR113", "QFAR124"] },
+                    { id: "QFAR222", name: "Análisis Instrumental", req: ["QFAR212", "QFAR122"] },
+                    { id: "QFAR223", name: "Fisiopatología", req: ["QFAR213"] },
+                    { id: "QFAR224", name: "Fisicoquímica", req: ["QFAR121", "QFAR122"] },
+                    { id: "QFAR225", name: "Adm. de Recursos Humanos", req: ["QFAR214"] },
+                    { id: "QFAR226", name: "Intro. a la Química Farmacéutica", req: ["QFAR211"] }
+                ]
+            },
+            {
+                semestre: 5, label: "Año 3 · Semestre 5",
+                ramos: [
+                    { id: "QFAR311", name: "Farmacognosia", req: ["QFAR211", "QFAR221"] },
+                    { id: "QFAR312", name: "Biología Molecular", req: ["QFAR215"] },
+                    { id: "QFAR313", name: "Operaciones Unitarias", req: ["QFAR224"] },
+                    { id: "QFAR314", name: "Química Farmacéutica I", req: ["QFAR213", "QFAR226"] },
+                    { id: "QFAR315", name: "Asignatura Electiva Profesional", req: ["QFAR216"] },
+                    { id: "QFAR316", name: "Microbiología", req: ["QFAR215"] },
+                    { id: "QFAR317", name: "Legislación Farmacéutica", req: ["QFAR214"] }
+                ]
+            },
+            {
+                semestre: 6, label: "Año 3 · Semestre 6",
+                ramos: [
+                    { id: "QFAR321", name: "Biofarmacia", req: ["QFAR222", "QFAR213"] },
+                    { id: "QFAR322", name: "Farmacología I", req: ["QFAR223", "QFAR314"] },
+                    { id: "QFAR323", name: "Inmunología", req: ["QFAR312", "QFAR223"] },
+                    { id: "QFAR324", name: "Química Farmacéutica II", req: ["QFAR314", "QFAR316"] },
+                    { id: "QFAR325", name: "Práctica Profesional Farmacia I", req: ["QFAR225", "QFAR216", "QFAR317"] },
+                    { id: "QFAR326", name: "Bioestadística", req: ["QFAR112", "QFAR216"] }
+                ]
+            },
+            {
+                semestre: 7, label: "Año 4 · Semestre 7",
+                ramos: [
+                    { id: "QFAR411", name: "Tecnología Farmacéutica I", req: ["QFAR321", "QFAR313"] },
+                    { id: "QFAR412", name: "Farmacología II", req: ["QFAR322", "QFAR324"] },
+                    { id: "QFAR413", name: "Química Fisiológica y Patológica", req: ["QFAR222", "QFAR323"] },
+                    { id: "QFAR414", name: "Salud Pública y Epidemiología", req: ["QFAR216", "QFAR326"] },
+                    { id: "QFAR415", name: "Química de Alimentos", req: ["QFAR222"] },
+                    { id: "QFAR416", name: "Metodología de la Investigación", req: ["QFAR216", "QFAR326"] },
+                    { id: "TIPI", name: "Taller Integración Perfil de Egreso I", req: ["QFAR325"] }
+                ]
+            },
+            {
+                semestre: 8, label: "Año 4 · Semestre 8",
+                ramos: [
+                    { id: "QFAR421", name: "Tecnología Farmacéutica II", req: ["QFAR411"] },
+                    { id: "QFAR422", name: "Farmacia Asistencial", req: ["QFAR414", "QFAR225"] },
+                    { id: "QFAR423", name: "Nutrición", req: ["QFAR413", "QFAR415"] },
+                    { id: "QFAR424", name: "Gestión de Calidad", req: ["QFAR411", "QFAR317"] },
+                    { id: "QFAR425", name: "Bioquímica Clínica", req: ["QFAR413"] },
+                    { id: "QFAR426", name: "Seminario de Licenciatura", req: ["QFAR411", "QFAR412", "QFAR413", "QFAR414", "QFAR415", "QFAR416", "TIPI"] },
+                    { id: "TIPII", name: "Taller Integración Perfil de Egreso II", req: ["TIPI"] }
+                ]
+            },
+            {
+                semestre: 9, label: "Año 5 · Semestre 9",
+                ramos: [
+                    { id: "QFAR511", name: "Farmacia Clínica I", req: ["QFAR421", "QFAR422", "QFAR423", "QFAR424", "QFAR425", "QFAR426", "TIPII"] },
+                    { id: "QFAR512", name: "Cosmética", req: ["QFAR421"] },
+                    { id: "QFAR513", name: "Toxicología", req: ["QFAR412"] },
+                    { id: "QFAR514", name: "Gestión Comercial", req: ["QFAR424", "QFAR225"] },
+                    { id: "QFAR515", name: "Medicamentos Complementarios", req: ["QFAR412", "QFAR423"] },
+                    { id: "QFAR516", name: "Práctica Profesional II", req: ["QFAR412", "QFAR325"] },
+                    { id: "TIPIII", name: "Taller Integración Perfil de Egreso III", req: ["TIPII"] }
+                ]
+            },
+            {
+                semestre: 10, label: "Año 5 · Semestre 10",
+                ramos: [
+                    { id: "QFAR521", name: "Asignatura Electiva Profesional", req: ["QFAR216"] },
+                    { id: "QFAR522", name: "Farmacia Clínica II", req: ["QFAR511"] },
+                    { id: "QFAR523", name: "U. de Investigación I o Internado I", req: ["QFAR416", "QFAR426"] },
+                    { id: "QFAR524", name: "Práctica Profesional III", req: ["QFAR421", "QFAR222", "QFAR422", "QFAR513", "QFAR415", "QFAR425"] }
+                ]
+            },
+            {
+                semestre: 11, label: "Año 6 · Semestre 11",
+                ramos: [
+                    { id: "QFAR611", name: "U. de Investigación II o Internado II", req: ["QFAR523"] }
+                ]
+            }
+        ];
+
+        // LOGICA DE LA APLICACIÓN
+        let approvedCourses = JSON.parse(localStorage.getItem('approvedCourses')) || [];
+        const totalCourses = mallaData.reduce((acc, sem) => acc + sem.ramos.length, 0);
+
+        function initMalla() {
+            const grid = document.getElementById('malla-grid');
+            grid.innerHTML = '';
+
+            mallaData.forEach(sem => {
+                const col = document.createElement('div');
+                col.className = 'semestre-column';
+                
+                const title = document.createElement('h2');
+                title.innerText = sem.label;
+                col.appendChild(title);
+
+                const list = document.createElement('div');
+                list.className = 'ramos-list';
+
+                sem.ramos.forEach(ramo => {
+                    const card = document.createElement('div');
+                    card.className = 'ramo-card';
+                    card.dataset.id = ramo.id;
+
+                    const isBlocked = ramo.req.some(reqId => !approvedCourses.includes(reqId));
+                    
+                    if (approvedCourses.includes(ramo.id)) {
+                        card.classList.add('approved');
+                    } else if (isBlocked) {
+                        card.classList.add('blocked');
+                    }
+
+                    card.innerHTML = `
+                        <div class="ramo-code">${ramo.id}</div>
+                        <div class="ramo-name">${ramo.name}</div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        if (card.classList.contains('blocked')) return;
+
+                        if (approvedCourses.includes(ramo.id)) {
+                            approvedCourses = approvedCourses.filter(id => id !== ramo.id);
+                            removeDependents();
+                        } else {
+                            approvedCourses.push(ramo.id);
+                        }
+
+                        saveAndRefresh();
+                    });
+
+                    list.appendChild(card);
+                });
+
+                col.appendChild(list);
+                grid.appendChild(col);
+            });
+
+            updateProgress();
+        }
+
+        function removeDependents() {
+            let changed = false;
+            mallaData.forEach(sem => {
+                sem.ramos.forEach(ramo => {
+                    if (approvedCourses.includes(ramo.id)) {
+                        const hasMissingReq = ramo.req.some(reqId => !approvedCourses.includes(reqId));
+                        if (hasMissingReq) {
+                            approvedCourses = approvedCourses.filter(id => id !== ramo.id);
+                            changed = true;
+                        }
+                    }
+                });
+            });
+            if (changed) removeDependents();
+        }
+
+        function updateProgress() {
+            const percent = totalCourses > 0 ? Math.round((approvedCourses.length / totalCourses) * 100) : 0;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${percent}% completado (${approvedCourses.length} de ${totalCourses} ramos)`;
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('approvedCourses', JSON.stringify(approvedCourses));
+            initMalla();
+        }
+
+        document.addEventListener('DOMContentLoaded', initMalla);
+    </script>
+</body>
+</html>
